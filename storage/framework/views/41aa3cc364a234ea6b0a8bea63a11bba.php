@@ -16,6 +16,7 @@
     // field => [label, text, link (or null), opens in a new tab]
     $details = [
         'name'         => ['Business Name', 'Ravellen', null, false],
+        'address'      => ['Business Address', 'Jamia Masjid Hazrat Bilal, KRL Road, Rawalpindi, Pakistan', null, false],
         'email'        => ['Email', $supportEmail ?: '[Insert Business Email]', $supportEmail ? 'mailto:' . $supportEmail : null, false],
         'website'      => ['Website', $site, $site, false],
         'contact-form' => ['Website', $site . '/contact', $site . '/contact', false],

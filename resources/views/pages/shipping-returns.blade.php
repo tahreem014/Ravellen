@@ -99,6 +99,9 @@
 </ul>
 <p>Refunds are not automatically guaranteed for every return request. Each case will be reviewed individually.</p>
 
+<h3>Refund Processing Time</h3>
+<p>Once a refund has been approved, it will be processed within <strong>7 working days</strong>. Please note that the time it takes for the refunded amount to appear in your account may vary depending on your bank or payment provider.</p>
+
 <h2>5. Mystery Scoops &amp; Mystery Balls</h2>
 <p>Ravellen specialises in surprise products, including mystery scoops, mystery balls, stationery, cute collectables, BTS merchandise, ceramic items, and other delightful finds.</p>
 <p>Please remember that <strong>mystery products are intended to be a surprise!</strong></p>

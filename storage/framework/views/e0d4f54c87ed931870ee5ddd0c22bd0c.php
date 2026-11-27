@@ -147,9 +147,13 @@
 <p>If a dispute arises, customers are encouraged to contact Ravellen first so that we may attempt to resolve the matter fairly and amicably.</p>
 <p>Where a dispute cannot be resolved directly, it will be handled in accordance with applicable Pakistani laws and regulations.</p>
 
-<h2>21. Contact Us</h2>
+<h2>21. Customer Complaints &amp; Dispute Resolution</h2>
+<p>At Ravellen, we value our customers' feedback and aim to resolve any concerns or disputes fairly and promptly. Customers can submit their complaints through the contact form available on our website or reach us directly via our provided email address or contact number. Please include your order details and a clear description of the issue to help us assist you effectively.</p>
+<p>We aim to acknowledge complaints within 2 working days and provide an appropriate response or resolution within 7 working days of receiving the complaint. If additional time is required to investigate or resolve an issue, we will inform the customer accordingly.</p>
+
+<h2>22. Contact Us</h2>
 <p>If you have questions about these Terms of Service, please contact us through:</p>
-<?php echo $__env->make('pages.partials.policy-contact', ['fields' => ['name', 'email', 'website', 'instagram', 'whatsapp']], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
+<?php echo $__env->make('pages.partials.policy-contact', ['fields' => ['name', 'address', 'email', 'website', 'instagram', 'whatsapp']], array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 
 <div class="policy-closing">
     <p><strong>♡ Thank you for choosing Ravellen.</strong></p>
