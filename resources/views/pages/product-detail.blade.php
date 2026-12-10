@@ -698,7 +698,8 @@
     // Mystery Balls products (automatic or custom pricing) sell one "Pack of N" variant per quantity
     $isBalls        = $product->usesPackPricing();
 
-    $productImg     = $product->images->first()?->image_url
+    $productImg     = \App\Models\Category::hardcodedImage($categoryName)
+                        ?? $product->images->first()?->image_url
                         ?? 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=600&q=80';
 
     // discontinued variants are no longer offered; an out-of-stock / restocking one stays visible, labelled
@@ -886,7 +887,7 @@
                 <div class="how-step">
                     <div class="fw-semibold mb-1">🛒 Step 1: Choose Your Scoop Size</div>
                     <p class="text-muted small mb-1">Select your Mystery Scoop size:</p>
-                    <ul class="text-muted small mb-1 ps-3">@foreach($variants as $variant)<li>{{ $variant->variant_name }} (min {{ $variant->orderMin() }}, max {{ $variant->orderMax() }})</li>@endforeach</ul>
+                    <ul class="text-muted small mb-1 ps-3">@foreach($variants as $variant)<li>{{ $variant->variant_name }}</li>@endforeach</ul>
                     <p class="text-muted small mb-0">Each size comes with a different value and surprise level.</p>
                 </div>
                 <div class="how-step">
@@ -901,12 +902,17 @@
                 </div>
                 <div class="how-step">
                     <div class="fw-semibold mb-1">🎲 Step 4: We Curate the Surprise</div>
-                    <p class="text-muted small mb-1">Our team handpicks each scoop with care. No two Mystery Scoops are the same — that's the magic!</p>
-                    <p class="text-muted small mb-0">👉 <strong>Note:</strong> If more than 4 identical items are selected, they'll be upgraded automatically to keep your mystery exciting.</p>
+                    <p class="text-muted small mb-0">Our team handpicks each scoop with care. No two Mystery Scoops are the same — that's the magic!</p>
+                </div>
+                <div class="how-step">
+                    <div class="fw-semibold mb-1">✨ Special Bead Upgrade Policy</div>
+                    <p class="text-muted small mb-1">To keep your mystery exciting, selecting more than 4 identical beads will automatically qualify for a premium item upgrade:</p>
+                    <ul class="text-muted small mb-1 ps-3"><li>5 identical beads = 1 Plush Toy 🧸</li><li>6 identical beads = 1 Handbag 👜</li><li>7 or more identical beads = 1 Cup/Water Bottle 🥤</li></ul>
+                    <p class="text-muted small mb-0">Don't want an upgrade? Simply leave a note in the comment box while placing your order, and we'll keep your selected beads as they are.</p>
                 </div>
                 <div class="how-step">
                     <div class="fw-semibold mb-1">📦 Step 5: Unbox the Fun</div>
-                    <p class="text-muted small mb-0">Receive your Mystery Scoops beautifully packed and ready to surprise you. Open, explore, and enjoy the thrill of the unknown 🎉</p>
+                    <p class="text-muted small mb-0">Receive your Mystery Scoops beautifully packed and ready to surprise you. Open, explore, and enjoy the thrill of the unknown! 🎉</p>
                 </div>
             </div>
             @elseif($resolvedThemeKey === 'mystery-balls')
@@ -933,8 +939,7 @@
                 </div>
                 <div class="how-step">
                     <div class="fw-semibold mb-1">🎲 Step 4: We Curate Your Mystery</div>
-                    <p class="text-muted small mb-1">Every Mystery Ball is packed with care to keep every order exciting and unique.</p>
-                    <p class="text-muted small mb-0">👉 <strong>Note:</strong> If your order contains too many identical items, we'll replace some with similar items to keep your mystery fun and varied.</p>
+                    <p class="text-muted small mb-0">Every Mystery Ball is packed with care to keep every order exciting and unique.</p>
                 </div>
                 <div class="how-step">
                     <div class="fw-semibold mb-1">📦 Step 5: Enjoy the Surprise</div>
@@ -974,7 +979,7 @@
                 <div class="how-step">
                     <div class="fw-semibold mb-1">🛒 Step 1: Choose Your Scoop Size</div>
                     <p class="text-muted small mb-1">Select your Mystery Scoop size:</p>
-                    <ul class="text-muted small mb-1 ps-3">@foreach($variants as $variant)<li>{{ $variant->variant_name }} (min {{ $variant->orderMin() }}, max {{ $variant->orderMax() }})</li>@endforeach</ul>
+                    <ul class="text-muted small mb-1 ps-3">@foreach($variants as $variant)<li>{{ $variant->variant_name }}</li>@endforeach</ul>
                     <p class="text-muted small mb-0">Each size comes with a different value and surprise level.</p>
                 </div>
                 <div class="how-step">

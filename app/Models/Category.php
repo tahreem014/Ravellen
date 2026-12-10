@@ -21,8 +21,32 @@ class Category extends Model
         'Mystery Scoops',
     ];
 
+    // Temporary hardcoded photos for these categories: shown in place of their products'
+    // uploaded images on the home cards, the shop grid and the product page.
+    public const HARDCODED_IMAGES = [
+        'Mystery Scoops' => 'images/mystery-scoops.webp',
+        'Mystery Balls'  => 'images/mystery-balls.webp',
+    ];
+
+    /** The hardcoded photo URL for a category name, or null when it has none. */
+    public static function hardcodedImage(?string $name): ?string
+    {
+        foreach (self::HARDCODED_IMAGES as $category => $path) {
+            if (self::sameName($category, $name)) {
+                return asset($path);
+            }
+        }
+
+        return null;
+    }
+
     protected $fillable = [
         'name',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
     ];
 
     protected static function booted()
@@ -31,6 +55,41 @@ class Category extends Model
         // delete those products (and with them their variants, order lines, reviews and carts).
         // The admin screen checks first and explains; this stops any other caller from doing it.
         static::deleting(fn (Category $category) => ! $category->hasProducts());
+    }
+
+    /** Categories shown on the storefront (the admin hasn't disabled them). */
+    public function scopeActive($query)
+    {
+        return $query->where('categories.is_active', true);
+    }
+
+    /**
+     * The enabled categories with what the storefront shows of them: their enabled
+     * sub-categories, and only the products neither the category nor their sub-category hides.
+     */
+    public function scopeForStorefront($query)
+    {
+        return $query->active()->with([
+            // constrain the parent relation before naming its nested ones, or Laravel loads it unconstrained
+            'subCategories' => fn ($q) => $q->active(),
+            'subCategories.products.variants',
+            'subCategories.products.images',
+            'products' => fn ($q) => $q->visible(),
+            'products.variants',
+            'products.images',
+        ]);
+    }
+
+    /**
+     * Whether the storefront has a category of this name that the admin has disabled. A name
+     * the database doesn't have at all is not disabled (the storefront keeps its fallbacks).
+     */
+    public static function isDisabledName(string $name): bool
+    {
+        // Read once per request: the home page asks about several names
+        $disabled = once(fn () => static::where('is_active', false)->pluck('name'));
+
+        return $disabled->contains(fn (string $disabledName) => self::sameName($disabledName, $name));
     }
 
     /** Whether two names are the same as the database (and the storefront's lookups) see them. */

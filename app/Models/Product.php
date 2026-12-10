@@ -47,6 +47,29 @@ class Product extends Model
         });
     }
 
+    /**
+     * Products the storefront shows: their category is enabled, and so is their sub-category
+     * when they have one. Products under a disabled category or sub-category stay in the
+     * database (and in past orders) but are hidden from shoppers.
+     */
+    public function scopeVisible($query)
+    {
+        return $query
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->where(fn ($q) => $q->whereNull('products.sub_category_id')
+                ->orWhereHas('subCategory', fn ($sub) => $sub->where('is_active', true)));
+    }
+
+    /** Whether shoppers can see (and buy) this product: see scopeVisible(). */
+    public function isVisible(): bool
+    {
+        if ($this->category && ! $this->category->is_active) {
+            return false;
+        }
+
+        return ! ($this->sub_category_id && $this->subCategory && ! $this->subCategory->is_active);
+    }
+
     public function getRouteKeyName()
     {
         return 'slug';

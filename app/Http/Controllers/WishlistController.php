@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\DataTransferObjects\WishList\UpdateWishListData;
 use App\DataTransferObjects\WishList\WishListData;
 use App\Http\Requests\WishList\UpdateWishListRequest;
+use App\Models\Product;
 use App\Models\WishList;
 use App\Services\WishListService;
 use Illuminate\Http\JsonResponse;
@@ -21,6 +22,16 @@ class WishlistController extends Controller
         $wishlist = $request->user()
             ? $this->wishListService->listForDisplay($request->user())
             : session('wishlist', []);
+
+        // Products under a disabled category or sub-category are hidden from the website, so from here too
+        // (they stay saved, and come back once the admin enables their category again)
+        $productIds = collect($wishlist)->keys()
+            ->filter(fn ($id) => preg_match('/^p-(\d+)$/', (string) $id))
+            ->map(fn ($id) => (int) substr($id, 2));
+        $hiddenIds = Product::whereIn('id', $productIds)->whereNotIn('id', Product::visible()->select('id'))->pluck('id');
+        $wishlist  = collect($wishlist)
+            ->reject(fn ($item, $id) => str_starts_with((string) $id, 'p-') && $hiddenIds->contains((int) substr($id, 2)))
+            ->all();
 
         return view('pages.wish-list', compact('wishlist'));
     }

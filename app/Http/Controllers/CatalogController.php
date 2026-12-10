@@ -9,7 +9,8 @@ class CatalogController extends Controller
 {
     public function index(): View
     {
-        $categories = Category::with([
+        $categories = Category::active()->with([
+            'subCategories' => fn ($query) => $query->active(),
             'subCategories.products.variants',
             'subCategories.products.images',
             'products' => fn ($query) => $query->whereNull('sub_category_id'),

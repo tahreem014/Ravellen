@@ -14,7 +14,8 @@
         <a href="{{ route('admin.sub-categories.index') }}">Sub-categories</a> tab. A category can only be deleted once no
         product uses it, so products are never deleted along with it (deleting a category also removes its own, empty
         sub-categories). The shop pages look the built-in categories up by name, so renaming one can empty the page that
-        shows it; you'll be warned when you edit or delete one.
+        shows it; you'll be warned when you edit or delete one. <strong>Disable</strong> hides a category, its
+        sub-categories and all of their products from the website without deleting anything; enable it again to bring them back.
     </div>
 
     <div class="admin-card card">
@@ -25,6 +26,7 @@
                         <th>Category</th>
                         <th>Sub-categories</th>
                         <th>Products</th>
+                        <th>Status</th>
                         <th class="text-end">Actions</th>
                     </tr>
                 </thead>
@@ -35,7 +37,7 @@
                             $storefront = $category->isStorefrontLinked();
                             $subCount = $category->sub_categories_count;
                         @endphp
-                        <tr>
+                        <tr @unless ($category->is_active) class="table-light text-muted" @endunless>
                             <td class="stack-title">
                                 {{ $category->name }}
                             </td>
@@ -47,11 +49,33 @@
                                 @endif
                             </td>
                             <td data-label="Products">{{ $category->products_count }}</td>
+                            <td data-label="Status">
+                                @if ($category->is_active)
+                                    <span class="badge bg-success">Enabled</span>
+                                @else
+                                    <span class="badge bg-secondary" title="Hidden from the website, with all its products">Disabled</span>
+                                @endif
+                            </td>
                             <td class="text-end text-nowrap stack-actions">
                                 <button type="button" class="btn btn-sm btn-outline-secondary" data-edit-category
                                         data-id="{{ $category->id }}" data-name="{{ $category->name }}" data-storefront="{{ $storefront ? 1 : 0 }}">
                                     <i class="ri-edit-line"></i> Edit
                                 </button>
+                                <form action="{{ route('admin.categories.toggle', $category) }}" method="POST" class="d-inline"
+                                      @if ($category->is_active)
+                                          onsubmit="return confirmAction(this, {{ json_encode(
+                                              "Disable \"{$category->name}\"? The category" . ($subCount ? ', its sub-categories' : '')
+                                              . " and its {$category->products_count} " . ($category->products_count === 1 ? 'product' : 'products')
+                                              . ' will be hidden from the website until you enable it again. Nothing is deleted.'
+                                          ) }}, 'btn-warning');"
+                                      @endif>
+                                    @csrf @method('PATCH')
+                                    @if ($category->is_active)
+                                        <button class="btn btn-sm btn-outline-warning"><i class="ri-eye-off-line"></i> Disable</button>
+                                    @else
+                                        <button class="btn btn-sm btn-outline-success"><i class="ri-eye-line"></i> Enable</button>
+                                    @endif
+                                </form>
                                 {{-- In use: the server answers with why it can't go, and how many products hold it --}}
                                 <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="d-inline"
                                       @unless ($inUse)
@@ -66,7 +90,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="text-center text-muted py-4">No categories yet. Add one to start organising products.</td></tr>
+                        <tr><td colspan="5" class="text-center text-muted py-4">No categories yet. Add one to start organising products.</td></tr>
                     @endforelse
                 </tbody>
             </table>

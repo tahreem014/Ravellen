@@ -53,7 +53,8 @@ class OrderService
 
             // Prices come from the variant, so a row whose variant was removed
             // or taken off sale can't be priced — never let it through at PKR 0.
-            if ($cartItems->contains(fn (AddToCart $item) => ! $item->productVariant?->isPurchasable())) {
+            // ...and a product under a disabled category or sub-category is hidden from the website, so not sold either
+            if ($cartItems->contains(fn (AddToCart $item) => ! $item->productVariant?->isPurchasable() || ! $item->product?->isVisible())) {
                 throw new \RuntimeException('Some selected items are no longer available. Please remove them from your cart and try again.');
             }
 

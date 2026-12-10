@@ -30,7 +30,8 @@ class SaleNotifier
         $product->load('variants');
         $after = $this->bestDiscount($product);
 
-        if ($after <= $before) {
+        // No sale alert for a product hidden by a disabled category or sub-category: its page is gone
+        if ($after <= $before || ! $product->isVisible()) {
             return;
         }
 

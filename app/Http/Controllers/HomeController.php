@@ -38,24 +38,14 @@ class HomeController extends Controller
 
     public function root()
     {
-        $categories = Category::with([
-            'subCategories.products.variants',
-            'subCategories.products.images',
-            'products.variants',
-            'products.images',
-        ])->orderBy('name')->get();
+        $categories = Category::forStorefront()->orderBy('name')->get();
 
         return view('pages.home', compact('categories'));
     }
 
     public function shop()
     {
-        $categories = Category::with([
-            'subCategories.products.variants',
-            'subCategories.products.images',
-            'products.variants',
-            'products.images',
-        ])->orderBy('name')->get();
+        $categories = Category::forStorefront()->orderBy('name')->get();
 
         return view('pages.shop', [
             'categories'    => $categories,
@@ -97,7 +87,9 @@ class HomeController extends Controller
      */
     public function btsMerch()
     {
-        $products = \App\Models\Product::with(['variants', 'images', 'subCategory'])
+        abort_if(Category::isDisabledName('BTS Merch'), 404);
+
+        $products = \App\Models\Product::visible()->with(['variants', 'images', 'subCategory'])
             ->whereHas('category', fn ($q) => $q->where('name', 'BTS Merch'))
             ->orderBy('id')
             ->get();
@@ -162,18 +154,19 @@ class HomeController extends Controller
 
         $names = $categoryNameMap[$section] ?? [];
 
-        $dbCategories = Category::with([
-            'subCategories.products.variants',
-            'subCategories.products.images',
-            'products.variants',
-            'products.images',
-        ])->whereIn('name', $names)->get();
+        // A category the admin disabled is hidden: its page is gone, not "Coming soon"
+        abort_if(collect($names)->contains(fn ($name) => Category::isDisabledName($name)), 404);
+
+        $dbCategories = Category::forStorefront()->whereIn('name', $names)->get();
 
         return view('pages.category', compact('section', 'dbCategories'));
     }
 
     public function productDetail(\App\Models\Product $product)
     {
+        // Filed under a disabled category or sub-category: hidden from shoppers
+        abort_unless($product->isVisible(), 404);
+
         $product->load([
             'variants',
             'images',
@@ -187,7 +180,7 @@ class HomeController extends Controller
         $reviewCount    = $productReviews->count();
         $avgRating      = $reviewCount ? round($productReviews->avg('rating'), 1) : 0;
 
-        $relatedProducts = \App\Models\Product::with(['images', 'variants'])
+        $relatedProducts = \App\Models\Product::visible()->with(['images', 'variants'])
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->latest()
@@ -246,13 +239,16 @@ class HomeController extends Controller
             $type === 'gift-box' => 'Gift Boxes',
             default              => null,
         };
-        if ($categoryName && ! \App\Models\Product::whereHas('category', fn ($q) => $q->where('name', $categoryName))->exists()) {
+        // A category the admin disabled is hidden: its page is gone, not "Coming soon"
+        abort_if($categoryName && Category::isDisabledName($categoryName), 404);
+
+        if ($categoryName && ! \App\Models\Product::visible()->whereHas('category', fn ($q) => $q->where('name', $categoryName))->exists()) {
             return view('pages.coming-soon', ['name' => $categoryName]);
         }
 
         if ($map) {
             $isBalls = str_contains($type, 'balls');
-            $query   = \App\Models\Product::with(['variants', 'images', 'reviews.user', 'reviews.images']);
+            $query   = \App\Models\Product::visible()->with(['variants', 'images', 'reviews.user', 'reviews.images']);
 
             if ($bias || ! $map['name']) {
                 $query->whereHas('category', fn ($q) => $q->where('name', 'BTS Merch'))

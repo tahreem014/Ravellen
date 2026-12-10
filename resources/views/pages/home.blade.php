@@ -201,10 +201,12 @@
                            style="color:#7c3aed;">
                             Shop Now <i class="ri-arrow-right-line ms-1"></i>
                         </a>
+                        {{-- BTS Collection button temporarily hidden — uncomment to restore
                         <a href="{{ url('/bts-merch') }}"
                            class="btn btn-outline-light px-4 py-2">
                             BTS Collection 💜
                         </a>
+                        --}}
                     </div>
                 </div>
 
@@ -214,11 +216,14 @@
                         <div class="row g-3">
                             @php
                                 $heroCategories = [
-                                    ['name'=>'Mystery Scoops','url'=>$categoryProductUrl('Mystery Scoops', 'mystery-scoops'),'icon'=>'ri-gift-line',      'bg'=>'linear-gradient(135deg,#f472b6,#fb7185)'],
-                                    ['name'=>'Mystery Balls', 'url'=>$categoryProductUrl('Mystery Balls', 'mystery-balls'),  'icon'=>'ri-sparkling-line', 'bg'=>'linear-gradient(135deg,#f472b6,#fb7185)'],
-                                    ['name'=>'BTS Merch',     'url'=>url('bts-merch'),                                       'icon'=>'ri-star-line',      'bg'=>'linear-gradient(135deg,#C084FC,#9333EA)'],
-                                    ['name'=>'Gift Box',      'url'=>$categoryShopUrl('Gift Boxes'),                         'icon'=>'ri-shopping-bag-line','bg'=>'linear-gradient(135deg,#fb7185,#f472b6)'],
+                                    ['name'=>'Mystery Scoops','category'=>'Mystery Scoops','url'=>$categoryProductUrl('Mystery Scoops', 'mystery-scoops'),'icon'=>'ri-gift-line',      'bg'=>'linear-gradient(135deg,#f472b6,#fb7185)'],
+                                    ['name'=>'Mystery Balls', 'category'=>'Mystery Balls', 'url'=>$categoryProductUrl('Mystery Balls', 'mystery-balls'),  'icon'=>'ri-sparkling-line', 'bg'=>'linear-gradient(135deg,#f472b6,#fb7185)'],
+                                    ['name'=>'BTS Merch',     'category'=>'BTS Merch',     'url'=>url('bts-merch'),                                       'icon'=>'ri-star-line',      'bg'=>'linear-gradient(135deg,#C084FC,#9333EA)'],
+                                    ['name'=>'Gift Box',      'category'=>'Gift Boxes',    'url'=>$categoryShopUrl('Gift Boxes'),                         'icon'=>'ri-shopping-bag-line','bg'=>'linear-gradient(135deg,#fb7185,#f472b6)'],
                                 ];
+
+                                // A category the admin disabled is hidden from the website, its hero card included
+                                $heroCategories = array_filter($heroCategories, fn ($cat) => ! \App\Models\Category::isDisabledName($cat['category']));
                             @endphp
 
                             @foreach($heroCategories as $cat)
@@ -365,7 +370,7 @@
                     foreach ($cat->subCategories as $sub) {
                         $allProds = $allProds->concat($sub->products);
                     }
-                    $firstImg  = isset($cfg) ? ($allProds->first(fn($p) => $p->images->isNotEmpty())?->images->first()?->image_url ?? $cfg['fallback']) : null;
+                    $firstImg  = isset($cfg) ? (\App\Models\Category::hardcodedImage($cat->name) ?? $allProds->first(fn($p) => $p->images->isNotEmpty())?->images->first()?->image_url ?? $cfg['fallback']) : null;
                     $cheapest  = \App\Models\ProductVariant::cheapestOf($allProds->flatMap(fn($p) => $p->variants));
                     $pDesc     = $cat->subCategories->count() . ' sub-categories, ' . $allProds->count() . ' products';
                     $catLabel  = isset($cfg) ? ($cfg['label'] ?? $cat->name) : $cat->name;
@@ -412,13 +417,13 @@
                          'overlay'=>'linear-gradient(to top,rgba(236,72,153,.7),rgba(251,113,133,.4))',
                          'iconBg' =>'linear-gradient(135deg,#f472b6,#fb7185)',
                          'btnBg'  =>'linear-gradient(135deg,#f472b6,#fb7185)',
-                         'image'  =>'https://images.unsplash.com/photo-1765516833058-c322c800fee1?w=400&q=80',
+                         'image'  =>\App\Models\Category::hardcodedImage('Mystery Scoops'),
                          'desc'   =>'Curated mystery items in 3 sizes'],
                         ['name'=>'Mystery Balls','link'=>'mystery-balls','icon'=>'ri-sparkling-line',
                          'overlay'=>'linear-gradient(to top,rgba(168,85,247,.7),rgba(236,72,153,.4))',
                          'iconBg' =>'linear-gradient(135deg,#c084fc,#f472b6)',
                          'btnBg'  =>'linear-gradient(135deg,#f472b6,#fb7185)',
-                         'image'  =>'https://images.unsplash.com/photo-1765516833058-c322c800fee1?w=400&q=80',
+                         'image'  =>\App\Models\Category::hardcodedImage('Mystery Balls'),
                          'desc'   =>'Fun mystery balls, minimum 5 pcs'],
                         ['name'=>'BTS Merch','link'=>'bts-merch','icon'=>'ri-star-line',
                          'overlay'=>'linear-gradient(to top,rgba(124,58,237,.7),rgba(167,139,250,.4))',

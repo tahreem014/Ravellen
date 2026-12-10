@@ -31,7 +31,7 @@ class StoreStatsService
         return [
             'customers'  => number_format($this->happyCustomers()),
             'scoops'     => number_format($this->scoopsSold()),
-            'categories' => number_format(Category::count()),
+            'categories' => number_format(Category::active()->count()),
             'rating'     => $rating === null ? '—' : number_format((float) $rating, 1),
         ];
     }

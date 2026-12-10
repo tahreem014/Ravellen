@@ -33,6 +33,16 @@ class CategoryController extends Controller
         return back()->with('status', 'Category updated.');
     }
 
+    /** Enable or disable the category: while disabled, it and all its products are hidden from the storefront. */
+    public function toggle(Category $category)
+    {
+        $category->update(['is_active' => ! $category->is_active]);
+
+        return back()->with('status', $category->is_active
+            ? "\"{$category->name}\" is enabled and shown on the website again."
+            : "\"{$category->name}\" is disabled: it and its products are hidden from the website.");
+    }
+
     public function destroy(Category $category)
     {
         if ($count = $category->productCount()) {

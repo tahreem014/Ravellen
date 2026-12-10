@@ -55,6 +55,16 @@ class SubCategoryController extends Controller
         return back()->with('status', 'Sub-category updated.');
     }
 
+    /** Enable or disable the sub-category: while disabled, it and its products are hidden from the storefront. */
+    public function toggle(SubCategory $subCategory)
+    {
+        $subCategory->update(['is_active' => ! $subCategory->is_active]);
+
+        return back()->with('status', $subCategory->is_active
+            ? "\"{$subCategory->name}\" is enabled and shown on the website again."
+            : "\"{$subCategory->name}\" is disabled: it and its products are hidden from the website.");
+    }
+
     public function destroy(SubCategory $subCategory)
     {
         if ($count = $subCategory->products()->count()) {

@@ -158,10 +158,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin', App\Http\Mi
     Route::post('categories', [Admin\CategoryController::class, 'store'])->name('categories.store');
     Route::put('categories/{category}', [Admin\CategoryController::class, 'update'])->name('categories.update');
     Route::delete('categories/{category}', [Admin\CategoryController::class, 'destroy'])->name('categories.destroy');
+    Route::patch('categories/{category}/toggle', [Admin\CategoryController::class, 'toggle'])->name('categories.toggle');
     Route::get('sub-categories', [Admin\SubCategoryController::class, 'index'])->name('sub-categories.index');
     Route::post('sub-categories', [Admin\SubCategoryController::class, 'store'])->name('sub-categories.store');
     Route::put('sub-categories/{subCategory}', [Admin\SubCategoryController::class, 'update'])->name('sub-categories.update');
     Route::delete('sub-categories/{subCategory}', [Admin\SubCategoryController::class, 'destroy'])->name('sub-categories.destroy');
+    Route::patch('sub-categories/{subCategory}/toggle', [Admin\SubCategoryController::class, 'toggle'])->name('sub-categories.toggle');
 
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
     // Admin is staff-only, so it keeps the numeric id (customer routes bind by uuid).

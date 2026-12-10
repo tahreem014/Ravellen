@@ -22,7 +22,18 @@ class SubCategory extends Model
     protected $fillable = [
         'category_id',
         'name',
+        'is_active',
     ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
+    /** Sub-categories shown on the storefront (the admin hasn't disabled them). */
+    public function scopeActive($query)
+    {
+        return $query->where('sub_categories.is_active', true);
+    }
 
     public function isStorefrontLinked(): bool
     {

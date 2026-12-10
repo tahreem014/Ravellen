@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Support\Facades\Cache;
@@ -50,7 +51,8 @@ class LiveUpdateService
      */
     public function products(array $ids): array
     {
-        return Product::with(['variants', 'images'])->whereIn('id', $ids)->get()
+        // A product hidden by a disabled category is left out, as if it no longer existed
+        return Product::visible()->with(['variants', 'images', 'category'])->whereIn('id', $ids)->get()
             ->mapWithKeys(fn (Product $product) => [$product->id => $this->productSnapshot($product)])
             ->all();
     }
@@ -62,7 +64,7 @@ class LiveUpdateService
         return [
             'name'        => $product->name,
             'description' => $product->description,
-            'image'       => $product->images->first()?->image_url,
+            'image'       => Category::hardcodedImage($product->category?->name) ?? $product->images->first()?->image_url,
             'from'        => $cheapest ? $this->price($cheapest) : null,
             'badge'       => $product->discountLabel(),
             'stock'       => $product->stockLabel(),
@@ -103,7 +105,7 @@ class LiveUpdateService
      */
     public function categories(array $ids): array
     {
-        return Product::with('variants')->whereIn('category_id', $ids)->get()
+        return Product::visible()->with('variants')->whereIn('category_id', $ids)->get()
             ->groupBy('category_id')
             ->map(fn ($products) => ($cheapest = ProductVariant::cheapestOf($products->flatMap->variants)) ? $this->price($cheapest) : null)
             ->all();
@@ -116,7 +118,8 @@ class LiveUpdateService
      */
     public function listingSignature(string $listing): ?string
     {
-        $query = Product::query();
+        // Only what shoppers see: disabling a category or sub-category changes the listing, so it reloads
+        $query = Product::visible();
 
         if (str_starts_with($listing, 'category:')) {
             $names = explode('|', substr($listing, strlen('category:')));

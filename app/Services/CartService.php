@@ -40,7 +40,7 @@ class CartService
             throw new \RuntimeException('Please choose an available option for this product.');
         }
 
-        if (! $variant->isPurchasable()) {
+        if (! $variant->isPurchasable() || ! $variant->product?->isVisible()) {
             throw new \RuntimeException('This item is currently unavailable and cannot be added to your cart.');
         }
 
