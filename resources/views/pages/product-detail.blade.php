@@ -308,7 +308,7 @@
                         <div class="card-body p-4 d-flex flex-column justify-content-start h-100">
                             <h3 class="fw-bold mb-2" data-pi-name>{{ $genericName ?? ($biasLabel ? $btsLabel.' Mystery Scoop' : 'BTS Mystery Scoop') }}</h3>
                             <p class="text-muted small mb-3" data-pi-description data-pi-fallback="{{ $scoopFallbackDesc }}">{{ filled($genericDesc) ? $genericDesc : $scoopFallbackDesc }}</p>
-                            <div class="info-note mb-3">⚠️ Note: More than 4 same items will be upgraded to prevent duplicates. Specify in comments if you prefer otherwise.</div>
+                            <div class="info-note mb-3">⚠️ Note: More than 4 same beads will be upgraded to premium items. If you don't want upgrade, please leave a note in the comment box.</div>
                             <div class="mb-3">
                                 <span class="fw-bold" id="display-price" style="font-size:1.5rem;color:{{ $theme['accent'] }};"><x-price :amount="$firstScoop['price'] ?? null" :original="$firstScoop['original'] ?? null" /></span>
                                 <span class="text-muted small ms-1" id="display-size-label">per {{ strtolower($firstScoop['name'] ?? 'scoop') }}</span>
@@ -802,7 +802,7 @@
 
                             {{-- Same duplicate-items note as the BTS scoop card, in the same spot (under the description, above the price) --}}
                             @if($resolvedThemeKey === 'mystery-scoops')
-                            <div class="info-note mb-3">⚠️ Note: More than 4 same items will be upgraded to prevent duplicates. Specify in comments if you prefer otherwise.</div>
+                            <div class="info-note mb-3">⚠️ Note: More than 4 same beads will be upgraded to premium items. If you don't want upgrade, please leave a note in the comment box.</div>
                             @endif
 
                             @if($isCeramicItem && $firstVariant)
