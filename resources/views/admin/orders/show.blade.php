@@ -87,6 +87,21 @@
                     <h5 class="mb-3">Payment</h5>
                     <p class="mb-1">Method: {{ $order->payment_method_label }}</p>
                     <p class="mb-1">Status: {{ ucfirst(str_replace('_', ' ', $order->payment_status)) }}</p>
+                    @if ($order->payment_screenshot_url)
+                        <a href="{{ $order->payment_screenshot_url }}" target="_blank" rel="noopener">
+                            <img src="{{ $order->payment_screenshot_url }}" alt="Payment screenshot" class="img-fluid rounded border my-2" style="max-height:260px;">
+                        </a>
+                    @endif
+                    @if ($order->payment_screenshot && $order->isAwaitingInitialPayment())
+                        <div class="d-flex gap-2 mb-2">
+                            <form method="POST" action="{{ route('admin.orders.confirm-payment', $order->id) }}">@csrf
+                                <button class="btn btn-sm btn-success">Confirm payment</button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.orders.reject-payment', $order->id) }}" onsubmit="return confirm('Reject this payment and cancel the order?')">@csrf
+                                <button class="btn btn-sm btn-outline-danger">Reject</button>
+                            </form>
+                        </div>
+                    @endif
                     @if ($order->payment_reference)
                         <p class="mb-1 text-muted small">Safepay ref: {{ $order->payment_reference }}</p>
                     @endif

@@ -70,7 +70,7 @@ class CheckoutController extends Controller
             'address'        => 'required|string|max:500',
             'city'           => 'required|string|max:255',
             'country'        => ['required', 'string', 'max:255', new KnownCountry],
-            'payment_method' => ['required', 'string', Rule::in(array_keys(Order::PAYMENT_METHODS))],
+            'payment_method' => ['required', 'string', Rule::in([Order::MANUAL_PAYMENT_METHOD])],
         ], [
             'phone.regex' => 'Phone number must start with + and country code (e.g. +923001234567).',
         ]);

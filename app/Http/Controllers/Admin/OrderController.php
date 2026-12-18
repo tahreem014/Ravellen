@@ -53,6 +53,17 @@ class OrderController extends Controller
         ]);
     }
 
+    /** Payments tab: every order that came with a payment screenshot, newest first. */
+    public function payments(Request $request)
+    {
+        $orders = Order::with('user')
+            ->whereNotNull('payment_screenshot')
+            ->latest('order_date')
+            ->paginate(12);
+
+        return view('admin.orders.payments', ['orders' => $orders, 'title' => 'Payments']);
+    }
+
     public function show(Order $order)
     {
         $order->load(['user', 'items.product', 'items.productVariant']);
@@ -80,6 +91,46 @@ class OrderController extends Controller
         $order->update($data);
 
         return back()->with('status', 'Order updated.');
+    }
+
+    /** Admin checked the customer's Easypaisa screenshot: the same result a confirmed online payment gives. */
+    public function confirmPayment(Order $order)
+    {
+        if (! $order->payment_screenshot || ! $order->isAwaitingInitialPayment()) {
+            return back()->withErrors(['order' => 'This payment cannot be confirmed.']);
+        }
+
+        if ($order->isPreOrder()) {
+            $order->update([
+                'payment_status' => Order::PAYMENT_PARTIALLY_PAID,
+                'payment_stage'  => Order::STAGE_ADVANCE_PAID,
+                'order_status'   => Order::STATUS_AWAITING_STOCK,
+                'paid_at'        => now(),
+            ]);
+        } else {
+            $order->update([
+                'payment_status' => Order::PAYMENT_PAID,
+                'order_status'   => Order::STATUS_CONFIRMED,
+                'paid_at'        => now(),
+            ]);
+        }
+
+        return back()->with('status', 'Payment confirmed — order ' . $order->tracking_number . ' is moving ahead.');
+    }
+
+    /** The screenshot was not a valid payment: the order is cancelled (its stock goes back via the order observer). */
+    public function rejectPayment(Order $order)
+    {
+        if (! $order->payment_screenshot || ! $order->isAwaitingInitialPayment()) {
+            return back()->withErrors(['order' => 'This payment cannot be rejected.']);
+        }
+
+        $order->update([
+            'payment_status' => Order::PAYMENT_FAILED,
+            'order_status'   => Order::STATUS_CANCELLED,
+        ]);
+
+        return back()->with('status', 'Payment rejected — order ' . $order->tracking_number . ' was cancelled.');
     }
 
     public function collectRemaining(Order $order)

@@ -121,6 +121,7 @@
                 <a class="nav-link {{ request()->routeIs('admin.sub-categories.*') ? 'active' : '' }}" href="{{ route('admin.sub-categories.index') }}">Sub-categories</a>
                 <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">Orders</a>
                 <a class="nav-link {{ request()->routeIs('admin.pre-orders.*') ? 'active' : '' }}" href="{{ route('admin.pre-orders.index') }}">Pre-Orders</a>
+                <a class="nav-link {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}" href="{{ route('admin.payments.index') }}">Payments</a>
                 <a class="nav-link {{ request()->routeIs('admin.refund-requests.*') ? 'active' : '' }}" href="{{ route('admin.refund-requests.index') }}">Refund Requests</a>
                 <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}" href="{{ route('admin.users.index') }}">Users</a>
                 <a class="nav-link {{ request()->routeIs('admin.shipping-rates.*') ? 'active' : '' }}" href="{{ route('admin.shipping-rates.index') }}">Shipping Rates</a>

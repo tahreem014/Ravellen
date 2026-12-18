@@ -45,6 +45,10 @@ class Order extends Model
     public const PAYMENT_FAILED         = 'failed';
     public const PAYMENT_CANCELLED      = 'cancelled';
 
+    /** The only payment method offered on the website right now (the others stay in the code, hidden). */
+    public const MANUAL_PAYMENT_METHOD = 'easypaisa';
+    public const EASYPAISA_NUMBER      = '+92 343 5587925';
+
     /** Checkout payment options: stored key => customer-facing label. */
     public const PAYMENT_METHODS = [
         'credit_card' => 'Credit / Debit Card',
@@ -68,6 +72,7 @@ class Order extends Model
         'payment_status',
         'payment_stage',
         'payment_reference',
+        'payment_screenshot',
         'remaining_payment_reference',
         'tracking_number',
         'delivered_at',
@@ -127,6 +132,11 @@ class Order extends Model
     public function getPaymentMethodLabelAttribute(): string
     {
         return self::PAYMENT_METHODS[$this->payment_method] ?? Str::headline((string) $this->payment_method);
+    }
+
+    public function getPaymentScreenshotUrlAttribute(): ?string
+    {
+        return $this->payment_screenshot ? asset($this->payment_screenshot) : null;
     }
 
     public function getStatusLabelAttribute(): string

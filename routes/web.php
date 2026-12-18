@@ -170,6 +170,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin', App\Http\Mi
     Route::get('orders/{order:id}', [Admin\OrderController::class, 'show'])->name('orders.show');
     Route::put('orders/{order:id}', [Admin\OrderController::class, 'update'])->name('orders.update');
 
+    Route::get('payments', [Admin\OrderController::class, 'payments'])->name('payments.index');
+
+    Route::post('orders/{order:id}/confirm-payment', [Admin\OrderController::class, 'confirmPayment'])->name('orders.confirm-payment');
+    Route::post('orders/{order:id}/reject-payment', [Admin\OrderController::class, 'rejectPayment'])->name('orders.reject-payment');
+
     Route::get('pre-orders', [Admin\OrderController::class, 'preOrders'])->name('pre-orders.index');
     Route::post('pre-orders/{order:id}/collect-remaining', [Admin\OrderController::class, 'collectRemaining'])->name('pre-orders.collect-remaining');
 

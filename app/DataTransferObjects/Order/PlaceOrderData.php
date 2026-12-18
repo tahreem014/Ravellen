@@ -16,9 +16,10 @@ final readonly class PlaceOrderData
         public string  $paymentMethod,
         public int     $addressId,
         public array   $cartItemIds,
+        public ?string $paymentScreenshot = null,
     ) {}
 
-    public static function fromRequest(StoreOrderRequest $request): self
+    public static function fromRequest(StoreOrderRequest $request, ?string $paymentScreenshot = null): self
     {
         return new self(
             shippingName:    $request->validated('shipping_name'),
@@ -27,6 +28,7 @@ final readonly class PlaceOrderData
             paymentMethod:   $request->validated('payment_method'),
             addressId:       (int) $request->validated('address_id'),
             cartItemIds:     array_map('intval', $request->validated('cart_item_ids')),
+            paymentScreenshot: $paymentScreenshot,
         );
     }
 }

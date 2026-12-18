@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Services\OrderService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class OrderController extends Controller
@@ -22,11 +23,19 @@ class OrderController extends Controller
      */
     public function store(StoreOrderRequest $request): JsonResponse
     {
-        $data = PlaceOrderData::fromRequest($request);
+        // The payment screenshot is kept in public/payment-screenshots; removed again if the order is refused
+        $file = $request->file('payment_screenshot');
+        $name = 'pay-' . Str::uuid() . '.' . $file->extension();
+        $file->move(public_path('payment-screenshots'), $name);
+        $path = 'payment-screenshots/' . $name;
+
+        $data = PlaceOrderData::fromRequest($request, $path);
 
         try {
             $orders = $this->orderService->placeOrder($request->user(), $data);
         } catch (\RuntimeException $e) {
+            @unlink(public_path($path));
+
             return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
         }
 

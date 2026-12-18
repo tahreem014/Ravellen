@@ -124,6 +124,7 @@ class OrderService
             'payment_method'    => $data->paymentMethod,
             'payment_status'    => Order::PAYMENT_PENDING,
             'payment_stage'     => null,
+            'payment_screenshot' => $data->paymentScreenshot,
             'tracking_number'   => $tracking,
         ]);
 

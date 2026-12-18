@@ -285,21 +285,25 @@
                     <i class="ri-bank-card-line"></i> Payment Method
                 </div>
 
-                <div class="payment-grid" id="payment-grid">
-                    <div class="payment-option selected" data-method="credit_card" onclick="selectPayment(this)">
-                        <div class="pay-radio"></div>
-                        <i class="ri-bank-card-line pay-icon" style="color:#1a56db;"></i>
-                        <span>Credit / Debit Card</span>
-                    </div>
-                    <div class="payment-option" data-method="easypaisa" onclick="selectPayment(this)">
+                {{-- Other methods (card, Safepay) are still in the code, just not shown --}}
+                <div class="payment-grid" id="payment-grid" style="grid-template-columns:1fr;">
+                    <div class="payment-option selected" data-method="easypaisa">
                         <div class="pay-radio"></div>
                         <i class="ri-smartphone-line pay-icon" style="color:#3ab54a;"></i>
-                        <span>Easypaisa</span>
+                        <span>Easypaisa &mdash; <strong>{{ \App\Models\Order::EASYPAISA_NUMBER }}</strong></span>
                     </div>
                 </div>
 
                 <div class="cod-note">
-                    <strong>Note:</strong> No Cash on Delivery. Online payment only. You'll complete your payment on Safepay's secure page.
+                    <strong>How to pay:</strong> Send the payment to the Easypaisa number above, then attach a screenshot of the payment below.
+                    Your order is completed once the screenshot is attached.<br>
+                    <strong>Note:</strong> Your order will be processed after we confirm your payment screenshot.
+                </div>
+
+                <div class="mt-3">
+                    <div class="form-label-sm">Payment Screenshot *</div>
+                    <input type="file" class="form-control-custom" id="payment-screenshot" accept="image/png,image/jpeg,image/webp">
+                    <div class="small text-muted mt-1">JPG, PNG or WEBP, up to 5 MB.</div>
                 </div>
             </div>
 
@@ -581,14 +585,13 @@ function selectPayment(el) {
 function showConfirmation(orders, methodLabel) {
     const multi = orders.length > 1;
 
-    document.getElementById('conf-subtitle').textContent = multi
-        ? 'Your normal items are on their way, and your preorder is confirmed with a 40% advance.'
-        : 'Thank you for your purchase! Your mystery adventure begins now.';
+    document.getElementById('conf-title').textContent = 'Order Placed! 🎉';
+    document.getElementById('conf-subtitle').textContent = 'Thank you! Your order will be processed after we confirm your payment screenshot.';
 
     document.getElementById('confirm-orders-list').innerHTML = orders.map(order => {
         const isPreorder  = order.order_type === 'pre_order';
         const chargedNow  = order.charged_amount;
-        const statusLabel = isPreorder ? 'Awaiting stock' : 'Processing';
+        const statusLabel = 'Payment under review';
         return `
         <div class="confirm-meta">
             <div>
@@ -596,7 +599,7 @@ function showConfirmation(orders, methodLabel) {
                 <div class="confirm-meta-value order-id">${order.tracking_number}</div>
             </div>
             <div>
-                <div class="confirm-meta-label">${isPreorder ? 'Advance Paid (40%)' : 'Total Paid'}</div>
+                <div class="confirm-meta-label">${isPreorder ? 'Advance to Pay (40%)' : 'Total to Pay'}</div>
                 <div class="confirm-meta-value">${fmt(chargedNow)}</div>
             </div>
             <div>
@@ -748,17 +751,8 @@ async function mergeGuestCart() {
 
 /* ── just signed in from "Place Order": pick up where the guest left off ─── */
 function continueAfterSignIn() {
-    const option = document.querySelector(`.payment-option[data-method="${RESUME.payment_method}"]`);
-    if (option) selectPayment(option);
-
     const text = document.getElementById('resume-banner-text');
-
-    if (getSelectedCart().length && SELECTED_ADDRESS_ID && SHIPPING_AVAILABLE) {
-        if (text) text.textContent = "You're signed in. Taking you to payment…";
-        placeOrder();
-    } else if (text) {
-        text.textContent = "You're signed in. Check the details below, then place your order.";
-    }
+    if (text) text.textContent = "You're signed in. Pay with Easypaisa, attach your payment screenshot below, then place your order.";
 }
 
 /* ── place order ─────────────────────────────────────────────────────────── */
@@ -766,14 +760,23 @@ async function placeOrder() {
     const name    = document.getElementById('full-name').value.trim();
     const phone   = document.getElementById('phone').value.trim();
     const address = document.getElementById('address').value.trim();
-    const method  = document.querySelector('.payment-option.selected')?.dataset.method;
+    const method  = 'easypaisa';
+    const shot    = document.getElementById('payment-screenshot')?.files?.[0];
 
     if (!name || !phone || !address) {
         showToast('Please fill in all required shipping fields.', 'error');
         return;
     }
-    if (!method) {
-        showToast('Please select a payment method.', 'error');
+    if (!shot) {
+        showToast('Please attach your Easypaisa payment screenshot to place your order.', 'error');
+        return;
+    }
+    if (!/^image\/(png|jpe?g|webp)$/.test(shot.type)) {
+        showToast('The payment screenshot must be a JPG, PNG or WEBP image.', 'error');
+        return;
+    }
+    if (shot.size > 5 * 1024 * 1024) {
+        showToast('The payment screenshot must be smaller than 5 MB.', 'error');
         return;
     }
     if (IS_AUTH && (!SELECTED_ADDRESS_ID || !SHIPPING_AVAILABLE)) {
@@ -819,24 +822,22 @@ async function placeOrder() {
     /* ── authenticated: send to server ──────────────────────────────────── */
     if (IS_AUTH) {
         try {
+            const form = new FormData();
+            form.append('shipping_name', name);
+            form.append('shipping_phone', phone);
+            form.append('shipping_address', address);
+            form.append('payment_method', method);
+            form.append('address_id', SELECTED_ADDRESS_ID);
+            form.append('payment_screenshot', shot);
+            // only db-backed rows exist server-side: 'db-12' → 12
+            selectedItems
+                .filter(i => i.id.startsWith('db-'))
+                .forEach(i => form.append('cart_item_ids[]', Number(i.id.slice(3))));
+
             const res = await fetch('{{ route('orders.store') }}', {
                 method:  'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': CSRF_TOKEN,
-                    'Accept':       'application/json',
-                },
-                body: JSON.stringify({
-                    shipping_name:    name,
-                    shipping_phone:   phone,
-                    shipping_address: address,
-                    payment_method:   method,
-                    address_id:       SELECTED_ADDRESS_ID,
-                    // only db-backed rows exist server-side: 'db-12' → 12
-                    cart_item_ids:    selectedItems
-                        .filter(i => i.id.startsWith('db-'))
-                        .map(i => Number(i.id.slice(3))),
-                }),
+                headers: { 'X-CSRF-TOKEN': CSRF_TOKEN, 'Accept': 'application/json' },
+                body:    form,
             });
 
             const data = await readJson(res);
@@ -860,21 +861,12 @@ async function placeOrder() {
             removeOrderedItemsFromCart();
             if (window.updateCartBadge) updateCartBadge();
 
-            // Orders are created unpaid — hand off to Safepay for the first
-            // one now. A mixed cart (normal + preorder) makes two orders;
-            // the second is chained in via next_order_uuid and picked up
-            // automatically once the first payment succeeds.
-            PLACED_ORDERS = data.orders;
-            btn.textContent = 'Redirecting to payment…';
-            await startPayment(PLACED_ORDERS[0].uuid, PLACED_ORDERS[1]?.uuid ?? null);
+            // Paid by Easypaisa transfer: the order is placed with its screenshot and the admin
+            // confirms the payment by hand (the Safepay hand-off is kept in code but not used).
+            showConfirmation(data.orders, 'Easypaisa');
 
         } catch (e) {
             console.error('Order error:', e);
-
-            if (PLACED_ORDERS) {
-                paymentDidNotStart('Something went wrong opening the payment page.');
-                return;
-            }
 
             showToast('Something went wrong. Please try again.', 'error');
             resetPlaceOrderButton();
