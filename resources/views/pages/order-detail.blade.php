@@ -187,13 +187,9 @@
                     <div class="money-row total"><span>Order total</span><span>PKR {{ number_format($order->total_amount) }}</span></div>
 
                     @if($order->isAwaitingInitialPayment())
-                        <button class="pay-remaining-btn" id="pay-now-btn" onclick="payNow()">
-                            Pay Advance — PKR {{ number_format($order->advance_amount) }}
-                        </button>
-                    @elseif($order->order_status === 'payment_due')
-                        <button class="pay-remaining-btn" id="pay-remaining-btn" onclick="payRemaining()">
-                            Pay Remaining — PKR {{ number_format($order->remaining_amount) }}
-                        </button>
+                        @if($order->order_status !== 'cancelled')
+                            <p class="text-muted small mt-3 mb-0"><i class="ri-time-line" style="color:#a855f7;"></i> Payment screenshot received. Your order will be processed after we confirm it.</p>
+                        @endif
                     @elseif($order->payment_stage === 'completed')
                         <p class="text-muted small mt-3 mb-0"><i class="ri-checkbox-circle-line" style="color:#22c55e;"></i> Remaining balance paid {{ $order->remaining_paid_at?->format('d M Y') }}.</p>
                     @elseif($order->payment_stage === 'advance_paid')
@@ -201,9 +197,10 @@
                     @endif
                 @else
                     @if($order->isAwaitingInitialPayment())
-                        <button class="pay-remaining-btn" id="pay-now-btn" onclick="payNow()">
-                            Pay Now — PKR {{ number_format($order->total_amount) }}
-                        </button>
+                        <div class="money-row total"><span>Total</span><span>PKR {{ number_format($order->total_amount) }}</span></div>
+                        @if($order->order_status !== 'cancelled')
+                            <p class="text-muted small mt-3 mb-0"><i class="ri-time-line" style="color:#a855f7;"></i> Payment screenshot received. Your order will be processed after we confirm it.</p>
+                        @endif
                     @else
                         <div class="money-row total"><span>Total paid</span><span>PKR {{ number_format($order->total_amount) }}</span></div>
                     @endif
