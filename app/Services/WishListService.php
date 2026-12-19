@@ -81,7 +81,7 @@ class WishListService
                     'id'    => $id,
                     'name'  => $product->name,
                     'price' => $minPrice ? 'From PKR ' . number_format($minPrice) : 'PKR —',
-                    'image' => $product->images->first()?->image_url ?? '',
+                    'image' => $product->cover_image_url ?? '',
                 ]];
             })
             ->toArray();

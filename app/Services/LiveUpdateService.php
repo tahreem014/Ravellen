@@ -64,7 +64,7 @@ class LiveUpdateService
         return [
             'name'        => $product->name,
             'description' => $product->description,
-            'image'       => Category::hardcodedImage($product->category?->name) ?? $product->images->first()?->image_url,
+            'image'       => Category::hardcodedImage($product->category?->name) ?? $product->cover_image_url,
             'from'        => $cheapest ? $this->price($cheapest) : null,
             'badge'       => $product->discountLabel(),
             'stock'       => $product->stockLabel(),

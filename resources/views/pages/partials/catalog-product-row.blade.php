@@ -1,5 +1,5 @@
 <div class="product-row d-flex gap-3 align-items-start">
-    <img src="{{ $product->images->first()?->image_url ?? 'https://via.placeholder.com/100?text=No+Image' }}"
+    <img src="{{ $product->cover_image_url ?? 'https://via.placeholder.com/100?text=No+Image' }}"
          alt="{{ $product->name }}" class="product-thumb">
 
     <div class="flex-grow-1">

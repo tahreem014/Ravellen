@@ -90,6 +90,12 @@ class Product extends Model
         return $this->hasMany(ProductVariant::class);
     }
 
+    /** First photo's URL — photos only, since a media row may hold a video instead. */
+    public function getCoverImageUrlAttribute(): ?string
+    {
+        return $this->images->map(fn ($media) => $media->image_url)->filter()->first();
+    }
+
     public function images()
     {
         return $this->hasMany(ProductImage::class);

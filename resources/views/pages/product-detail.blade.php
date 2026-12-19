@@ -300,7 +300,7 @@
             <div class="product-card card mb-4">
                 <div class="row g-0">
                     <div class="col-md-5 position-relative">
-                        <img src="{{ $genericImage ?? 'https://images.unsplash.com/photo-1642761450221-cad688ceafe4?w=600&q=80' }}" alt="{{ $genericName ?? 'BTS Mystery Scoop' }}" class="product-img h-100">
+                        <x-product-gallery :media="$genericProduct?->images" :fallback="$genericImage ?? 'https://images.unsplash.com/photo-1642761450221-cad688ceafe4?w=600&q=80'" :alt="$genericName ?? 'BTS Mystery Scoop'" />
                         <x-discount-badge id="discount-badge" :label="isset($firstScoop['percent']) ? '-' . $firstScoop['percent'] . '%' : null" />
                         <span class="position-absolute top-0 start-0 m-3 badge" style="background:{{ $theme['badgeBg'] }};font-size:.75rem;padding:.4rem .75rem;border-radius:2rem;">ARMY Special</span>
                     </div>
@@ -444,7 +444,7 @@
             <div class="product-card card mb-4">
                 <div class="row g-0">
                     <div class="col-md-5 position-relative">
-                        <img src="{{ $genericImage ?? 'https://images.unsplash.com/photo-1642761450221-cad688ceafe4?w=600&q=80' }}" alt="{{ $genericName ?? 'BTS Mystery Balls' }}" class="product-img h-100">
+                        <x-product-gallery :media="$genericProduct?->images" :fallback="$genericImage ?? 'https://images.unsplash.com/photo-1642761450221-cad688ceafe4?w=600&q=80'" :alt="$genericName ?? 'BTS Mystery Balls'" />
                         <x-discount-badge id="discount-badge" :label="isset($ballPacks[0]['percent']) ? '-' . $ballPacks[0]['percent'] . '%' : null" />
                         <span class="position-absolute top-0 start-0 m-3 badge" style="background:{{ $theme['badgeBg'] }};font-size:.75rem;padding:.4rem .75rem;border-radius:2rem;">ARMY Special</span>
                     </div>
@@ -699,7 +699,7 @@
     $isBalls        = $product->usesPackPricing();
 
     $productImg     = \App\Models\Category::hardcodedImage($categoryName)
-                        ?? $product->images->first()?->image_url
+                        ?? $product->cover_image_url
                         ?? 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=600&q=80';
 
     // discontinued variants are no longer offered; an out-of-stock / restocking one stays visible, labelled
@@ -777,7 +777,7 @@
             <div class="product-card card mb-4">
                 <div class="row g-0">
                     <div class="col-md-5 position-relative">
-                        <img src="{{ $productImg }}" alt="{{ $product->name }}" class="product-img h-100">
+                        <x-product-gallery :media="\App\Models\Category::hardcodedImage($categoryName) ? null : $product->images" :fallback="$productImg" :alt="$product->name" />
                         <x-discount-badge id="discount-badge" :label="$firstVariant?->discountPercent() ? '-' . $firstVariant->discountPercent() . '%' : null" />
                         @if($subCategoryName)
                             <span class="position-absolute top-0 start-0 m-3 badge"
@@ -1072,7 +1072,7 @@
         <div class="row g-3">
             @foreach($relatedProducts as $related)
                 @php
-                    $relatedImg   = $related->images->first()?->image_url ?? 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=600&q=80';
+                    $relatedImg   = $related->cover_image_url ?? 'https://images.unsplash.com/photo-1513885535751-8b9238bd345a?w=600&q=80';
                     $relatedCheapest = $related->cheapestVariant();
                 @endphp
                 <div class="col-6 col-md-4 col-lg-3" data-live-product="{{ $related->id }}">

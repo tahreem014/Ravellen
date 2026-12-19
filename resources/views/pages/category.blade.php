@@ -238,7 +238,7 @@
         @php
             $subName   = $product->_sub_name ?? $product->subCategory?->name ?? '';
             $tag       = $giftTagMap[$subName] ?? 'bts';
-            $image     = $product->images->first()?->image_url ?? $fallbackImage;
+            $image     = $product->cover_image_url ?? $fallbackImage;
             $cheapest  = $product->cheapestVariant();
             $priceLabel = $cheapest ? 'From PKR ' . number_format($cheapest->effectivePrice()) : 'PKR —';
         @endphp
@@ -344,7 +344,7 @@
             @php
                 $subName    = $product->_sub_name ?? $product->subCategory?->name ?? '';
                 $tag        = $btsGiftTagMap[$subName] ?? 'era';
-                $image      = $product->images->first()?->image_url ?? $fallbackImage;
+                $image      = $product->cover_image_url ?? $fallbackImage;
                 $cheapest   = $product->cheapestVariant();
                 $priceLabel = $cheapest ? 'From PKR ' . number_format($cheapest->effectivePrice()) : 'PKR —';
             @endphp
@@ -442,7 +442,7 @@
         @php
             $subName    = $product->_sub_name ?? $product->subCategory?->name ?? '';
             $tag        = $ceramicTagMap[$subName] ?? 'mug';
-            $image      = $product->images->first()?->image_url ?? $fallbackImage;
+            $image      = $product->cover_image_url ?? $fallbackImage;
             $cheapest   = $product->cheapestVariant();
             $priceLabel = $cheapest ? 'PKR ' . number_format($cheapest->effectivePrice()) : 'PKR —';
             $variantName = $product->variants->first()?->variant_name;

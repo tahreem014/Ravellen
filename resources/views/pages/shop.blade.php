@@ -247,7 +247,7 @@
                 @php
                     $cat        = $product->_cat;
                     $sub        = $product->_sub;
-                    $image      = \App\Models\Category::hardcodedImage($cat->name) ?? $product->images->first()?->image_url ?? $fallbackImage;
+                    $image      = \App\Models\Category::hardcodedImage($cat->name) ?? $product->cover_image_url ?? $fallbackImage;
                     $cheapest   = $product->cheapestVariant();
                     $priceLabel = $cheapest ? 'From PKR ' . number_format($cheapest->effectivePrice()) : 'PKR —';
                     $searchText = strtolower($cat->name . ' ' . ($sub->name ?? '') . ' ' . $product->name);
